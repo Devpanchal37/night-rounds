@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Night Rounds</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-DxT_WQqZ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-aLJnT-0o.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud" hidden>
+      <div id="locker"></div>
+      <div id="crosshair" aria-hidden="true"></div>
+      <p class="marker">.</p>
+      <p class="marker">.</p>
+      <p class="marker">.</p>
+      <p class="name-tag">.</p>
+      <p class="name-tag">.</p>
+      <p class="name-tag">.</p>
+      <p id="objective"></p>
+      <p id="place"></p>
+      <p id="task"></p>
+      <p id="team"></p>
+      <p id="toast" role="status"></p>
+      <div id="down" hidden>
+        <strong>You are down</strong>
+        <p>You cannot move. A teammate can help you up: they stand next to you and hold E.</p>
+        <p id="down-time"></p>
+      </div>
+      <p id="prompt">E</p>
+      <div id="stamina" aria-hidden="true"></div>
+      <div id="bars">
+        <div class="bar" id="health"><span>Health</span></div>
+        <div class="bar" id="fear"><span>Fear</span></div>
+      </div>
+      <section id="page" class="paper" hidden>
+        <h2 id="page-title"></h2>
+        <p id="page-text"></p>
+        <strong id="page-digit"></strong>
+        <small>Click or press E to put it away. <span id="page-again">Hold Tab to read it again.</span></small>
+      </section>
+      <section id="keypad" hidden>
+        <output id="digits"></output>
+        <p id="known"></p>
+        <p id="keypad-message" role="status"></p>
+      </section>
+      <section id="journal" hidden></section>
+      <section id="plan" hidden>
+        <canvas id="plan-canvas" width="1350" height="990"></canvas>
+        <p>The red arrow is you. Colored rooms: the patient has gone home. Press M to put it away.</p>
+      </section>
+    </div>
+
+    <p id="loading">Going down…</p>
+
+    <main id="menu" class="screen" hidden>
+      <h1>Night Rounds</h1>
+      <p class="lead">Lights out. No talking.</p>
+      <label id="name-field">Your name <input id="name" maxlength="14" autocomplete="nickname" spellcheck="false" /></label>
+      <fieldset id="maps">
+        <legend>Choose a map</legend>
+        <label><input type="radio" name="map" value="shelter" checked /><strong>The Shelter</strong><span>A maze of concrete corridors, different every time.</span></label>
+        <label><input type="radio" name="map" value="hospital" /><strong>The Hospital</strong><span>Eleven rooms, eleven patients, and every room works differently.</span></label>
+      </fieldset>
+      <div class="actions">
+        <button id="alone" type="button">Play alone</button>
+        <button id="host" type="button" class="quiet">Host a game</button>
+        <button id="join" type="button" class="quiet">Join a game</button>
+        <button id="menu-help" type="button" class="quiet">How to play</button>
+        <button id="menu-settings" type="button" class="quiet">Settings</button>
+      </div>
+      <form id="join-form" hidden>
+        <label for="code">Room code</label>
+        <input id="code" maxlength="4" autocomplete="off" spellcheck="false" />
+        <button type="submit">Join</button>
+      </form>
+      <p id="menu-message" role="status"></p>
+      <p class="warning">Wear headphones. This game has sudden loud sounds, flashing lights and frightening images.</p>
+      <p id="version"></p>
+    </main>
+
+    <section id="lobby" class="screen" hidden>
+      <h2 id="lobby-title"></h2>
+      <output id="room-code"></output>
+      <p id="lobby-count" role="status"></p>
+      <p id="lobby-names"></p>
+      <p id="lobby-map"></p>
+      <p id="lobby-note"></p>
+      <div class="actions">
+        <button id="start" type="button">Start</button>
+        <button id="leave-lobby" type="button" class="quiet">Leave</button>
+      </div>
+    </section>
+
+    <section id="intro" class="screen" hidden>
+      <div id="intro-lines"></div>
+      <small>Click to skip</small>
+    </section>
+
+    <section id="pause" class="screen" hidden>
+      <h2>Night Rounds</h2>
+      <div class="actions">
+        <button id="resume" type="button">Keep going</button>
+        <button id="pause-help" type="button" class="quiet">How to play</button>
+        <button id="pause-settings" type="button" class="quiet">Settings</button>
+        <button id="leave" type="button" class="quiet">Leave</button>
+      </div>
+      <p>Click anywhere, or press any key except Esc, to keep going.</p>
+      <p id="pause-message" role="status"></p>
+    </section>
+
+    <section id="end" class="screen" hidden>
+      <h2 id="end-title"></h2>
+      <p id="end-text"></p>
+      <p id="end-line"></p>
+      <div class="actions">
+        <button id="again" type="button">Play again</button>
+        <button id="end-menu" type="button" class="quiet">Main menu</button>
+      </div>
+      <p id="end-note"></p>
+    </section>
+
+    <section id="help" class="screen" hidden>
+      <h2>How to play</h2>
+      <p class="lead">You are locked in with Matron Vale, a nurse who died here in 1974. Get out before she catches you.</p>
+      <div class="guide">
+        <div data-map="shelter">
+          <h3>Get out of the Shelter</h3>
+          <ol>
+            <li>Find the 4 pages, one in each room: the ward, the chapel, the nursery and the switchboard. Each page has one number of the door code.</li>
+            <li>Remember where you have been: every area has its own animal and color, every sign has its own number, and your footprints stay on the floor.</li>
+            <li>Switch on the 2 breakers to power the blast door. With friends, switch on both within 20 seconds.</li>
+            <li>Type the code at the blast door, stay alive while it opens, and walk out.</li>
+          </ol>
+        </div>
+        <div data-map="hospital">
+          <h3>Get out of the Hospital</h3>
+          <ol>
+            <li>Every room keeps one patient, and every room works differently. When you walk in, the screen tells you what is wrong there.</li>
+            <li>Help 6 of the 11 patients go home, in any order. Each one you help also heals you a little.</li>
+            <li>Ring the bell on the desk at Reception. The lights go out, and she comes for you.</li>
+            <li>Stay alive until the front door opens, and walk out. You can also stay longer and help all 11.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Stay alive</h3>
+          <ul>
+            <li>She hunts light and noise. Running is loud, crouching is almost silent.</li>
+            <li>If you hear her humming, she has not noticed you. If the humming stops, turn off your light and get out of sight.</li>
+            <li>Lockers are always safe. Even if she saw you get in, she can only stand outside, and then she walks away. Your fear does not rise in there.</li>
+            <li>A crowbar hit stops her for a few seconds. Then run.</li>
+            <li>Three hits and you are down. Medkits heal you.</li>
+            <li>If a friend goes down, follow the red marker and hold E next to them.</li>
+            <li>The dark raises your fear. If it gets too high, she can hear your heart.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Controls</h3>
+          <dl>
+            <div><dt>Mouse</dt><dd>Look around</dd></div>
+            <div><dt>WASD</dt><dd>Walk</dd></div>
+            <div><dt>Shift</dt><dd>Run</dd></div>
+            <div><dt>C</dt><dd>Crouch</dd></div>
+            <div><dt>F</dt><dd>Flashlight</dd></div>
+            <div><dt>E</dt><dd>Use or hide. Hold to help a friend up</dd></div>
+            <div><dt>Click</dt><dd>Swing the crowbar</dd></div>
+            <div><dt>Tab</dt><dd>What you have found so far</dd></div>
+            <div data-map="hospital"><dt>M</dt><dd>Floor plan of the Hospital</dd></div>
+            <div><dt>Esc</dt><dd>Pause</dd></div>
+            <div><dt>P</dt><dd>Show FPS</dd></div>
+          </dl>
+        </div>
+      </div>
+      <button id="help-close" type="button">Got it</button>
+    </section>
+
+    <section id="settings" class="screen" hidden>
+      <h2>Settings</h2>
+      <div class="sliders">
+        <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+        <label>Mouse speed <input id="mouse" type="range" min="0.3" max="2.5" step="0.1" /></label>
+      </div>
+      <div class="switches">
+        <label><input id="motion-blur" type="checkbox" role="switch" aria-describedby="motion-blur-note" /><strong>Motion blur</strong><span id="motion-blur-note">The picture smears a little when you turn fast. Turn it off if it makes you feel sick.</span></label>
+        <label><input id="effects" type="checkbox" role="switch" aria-describedby="effects-note" /><strong>Extra light effects</strong><span id="effects-note">A beam of light in the dusty air, glowing lamps and darker corners. Turn it off if the game is slow.</span></label>
+      </div>
+      <button id="settings-close" type="button">Done</button>
+    </section>
+
+    <pre id="stats" hidden></pre>
+  </body>
+</html>
